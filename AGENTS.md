@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Mod porter architecture
+- Builds run in the user's GitHub repo `mc-mod-porter` via GitHub Actions (`port.yml`), because Java/Gradle cannot run in the Worker runtime.
+- Pipeline files (workflow, `.porter/porter.py`) live as strings in `src/lib/porter-pipeline.server.ts`; bump `PIPELINE_VERSION` after editing them so the app rewrites them in the repo.
+- Each job is a branch `job-*`; its state is `status.json` on that branch (no database), written by the workflow and by `fixJob`.
+- The AI fix loop is driven by the open browser page calling `fixJob` after each failed build; model `openai/gpt-6.1-terra` (workspace retention policy).
